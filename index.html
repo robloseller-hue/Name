@@ -1,894 +1,477 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <title>соцсеть суффикс</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <style>
-    :root {
-      --bg: #050509;
-      --bg2: #0b0b12;
-      --accent: #7b5cff;
-      --accent-soft: rgba(123, 92, 255, 0.35);
-      --text: #f5f5ff;
-      --muted: #9a9ab5;
-      --danger: #ff4b6a;
-      --success: #3dd68c;
-      --card: #11111b;
-      --border: #1f1f2b;
-      --radius: 14px;
-      --transition: 0.25s ease;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Социальное Приложение</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #0f0f1a, #1a0f2e);
+            color: #e0d4ff;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
-        "Segoe UI", sans-serif;
-    }
+        .page {
+            display: none;
+            padding: 16px;
+            max-width: 720px;
+            margin: 0 auto;
+        }
 
-    body {
-      background: radial-gradient(circle at top, #151530 0, #050509 55%);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      align-items: stretch;
-      justify-content: center;
-      padding: 0;
-      margin: 0;
-    }
+        .page.active {
+            display: block;
+        }
 
-    .glow-bg {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: -1;
-      overflow: hidden;
-    }
+        h1, h2 {
+            color: #d0bfff;
+        }
 
-    .glow-orb {
-      position: absolute;
-      width: 420px;
-      height: 420px;
-      border-radius: 50%;
-      filter: blur(80px);
-      opacity: 0.45;
-      mix-blend-mode: screen;
-      animation: float 18s infinite alternate ease-in-out;
-    }
+        input, textarea, button {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 12px;
+            border: 1px solid #7c3aed;
+            background: #1e1b32;
+            color: white;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
 
-    .glow-orb:nth-child(1) {
-      background: #7b5cff;
-      top: -120px;
-      left: -80px;
-    }
+        button {
+            background: #7c3aed;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
 
-    .glow-orb:nth-child(2) {
-      background: #ff4b6a;
-      bottom: -160px;
-      right: -120px;
-      animation-duration: 22s;
-    }
+        button:hover {
+            background: #9f7aea;
+            transform: translateY(-1px);
+        }
 
-    .glow-orb:nth-child(3) {
-      background: #3dd68c;
-      top: 40%;
-      left: 60%;
-      animation-duration: 26s;
-    }
+        button:active {
+            transform: translateY(1px);
+        }
 
-    @keyframes float {
-      0% {
-        transform: translate3d(0, 0, 0) scale(1);
-      }
-      100% {
-        transform: translate3d(40px, -40px, 0) scale(1.1);
-      }
-    }
+        .post {
+            background: #1e1b32;
+            border-radius: 12px;
+            padding: 14px;
+            margin: 12px 0;
+            border-left: 4px solid #7c3aed;
+        }
 
-    .app {
-      width: 100%;
-      max-width: 1100px;
-      min-height: 100vh;
-      padding: 24px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
+        .avatar {
+            width: 96px;
+            height: 96px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #9f7aea;
+            margin-bottom: 12px;
+        }
 
-    .shell {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
+        .search-results {
+            background: #2a2545;
+            border-radius: 12px;
+            margin-top: 8px;
+            max-height: 240px;
+            overflow-y: auto;
+        }
 
-    .screen {
-      display: none;
-    }
+        .search-item {
+            padding: 12px 16px;
+            cursor: pointer;
+            border-bottom: 1px solid #3a3555;
+        }
 
-    .screen.active {
-      display: block;
-    }
+        .search-item:last-child { border-bottom: none; }
 
-    .card {
-      background: radial-gradient(circle at top left, #181827 0, #050509 70%);
-      border-radius: 24px;
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      box-shadow: 0 0 0 1px rgba(123, 92, 255, 0.2),
-        0 40px 120px rgba(0, 0, 0, 0.9);
-      padding: 20px;
-      backdrop-filter: blur(24px);
-    }
+        .search-item:hover {
+            background: #3a3555;
+        }
 
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
+        .back-btn {
+            background: #4b5563;
+            margin-bottom: 16px;
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 999px;
+        }
 
-    .logo-orb {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: conic-gradient(
-        from 210deg,
-        #7b5cff,
-        #ff4b6a,
-        #3dd68c,
-        #7b5cff
-      );
-      box-shadow: 0 0 24px rgba(123, 92, 255, 0.8);
-    }
+        .link {
+            color: #a78bfa;
+            cursor: pointer;
+            text-decoration: underline;
+        }
 
-    .logo-text-main {
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      font-size: 13px;
-    }
-
-    .logo-text-sub {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    h2 {
-      font-size: 18px;
-      margin-bottom: 10px;
-    }
-
-    .field {
-      margin-bottom: 10px;
-    }
-
-    .field label {
-      font-size: 12px;
-      color: var(--muted);
-      display: block;
-      margin-bottom: 4px;
-    }
-
-    .input-shell {
-      border-radius: 999px;
-      background: radial-gradient(circle at top, #181827, #050509);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 2px 10px;
-      display: flex;
-      align-items: center;
-    }
-
-    .input-shell input {
-      width: 100%;
-      border: none;
-      outline: none;
-      background: transparent;
-      color: var(--text);
-      padding: 8px 4px;
-      font-size: 13px;
-    }
-
-    .input-shell.error {
-      border-color: var(--danger);
-      box-shadow: 0 0 0 1px rgba(255, 75, 106, 0.6);
-    }
-
-    .hint {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .btn {
-      border-radius: 999px;
-      border: none;
-      padding: 9px 14px;
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      cursor: pointer;
-      color: #ffffff;
-      background: radial-gradient(circle at top, #7b5cff, #4b32ff);
-      box-shadow: 0 0 0 1px rgba(123, 92, 255, 0.7),
-        0 18px 40px rgba(0, 0, 0, 0.9);
-      width: 100%;
-      margin-top: 8px;
-    }
-
-    .btn.secondary {
-      background: rgba(10, 10, 20, 0.9);
-      box-shadow: none;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      text-transform: none;
-      letter-spacing: 0;
-    }
-
-    .btn.danger {
-      background: radial-gradient(circle at top, #ff4b6a, #b0203a);
-      box-shadow: 0 0 0 1px rgba(255, 75, 106, 0.7),
-        0 18px 40px rgba(0, 0, 0, 0.9);
-    }
-
-    .row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .row > * {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .avatar {
-      width: 80px;
-      height: 80px;
-      border-radius: 50%;
-      background: radial-gradient(circle at top, #1f1f30, #050509);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 26px;
-      font-weight: 700;
-      margin-bottom: 8px;
-      overflow: hidden;
-    }
-
-    .avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    textarea {
-      width: 100%;
-      border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      background: radial-gradient(circle at top, #181827, #050509);
-      color: var(--text);
-      padding: 8px 10px;
-      font-size: 13px;
-      resize: vertical;
-      min-height: 70px;
-      outline: none;
-    }
-
-    .section-title {
-      font-size: 13px;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    .posts {
-      max-height: 260px;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
-
-    .post {
-      border-radius: 14px;
-      background: radial-gradient(circle at top, #181827, #050509);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 10px;
-      margin-bottom: 8px;
-      font-size: 13px;
-    }
-
-    .post img {
-      width: 100%;
-      border-radius: 10px;
-      margin-top: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .post-meta {
-      font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 4px;
-      display: flex;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    .badge-admin {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(123, 92, 255, 0.18);
-      border: 1px solid rgba(123, 92, 255, 0.7);
-      font-size: 11px;
-      color: #e0dcff;
-      margin-left: 6px;
-    }
-
-    .char-counter {
-      font-size: 11px;
-      color: var(--muted);
-      text-align: right;
-      margin-top: 2px;
-    }
-
-    .char-counter.over {
-      color: var(--danger);
-    }
-
-    .small {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .top-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    .link-btn {
-      border: none;
-      background: transparent;
-      color: var(--accent);
-      font-size: 12px;
-      cursor: pointer;
-      text-decoration: underline;
-      text-underline-offset: 2px;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-  </style>
+        .link:hover { color: #c4b5fd; }
+    </style>
 </head>
 <body>
-  <div class="glow-bg">
-    <div class="glow-orb"></div>
-    <div class="glow-orb"></div>
-    <div class="glow-orb"></div>
-  </div>
 
-  <div class="app">
-    <div class="shell">
-
-      <!-- ЭКРАН АВТОРИЗАЦИИ -->
-      <div id="authScreen" class="screen active">
-        <div class="card">
-          <div class="logo">
-            <div class="logo-orb"></div>
-            <div>
-              <div class="logo-text-main">соцсеть суффикс</div>
-              <div class="logo-text-sub">микро‑соцсеть на localStorage</div>
-            </div>
-          </div>
-
-          <div class="top-row">
-            <h2>Регистрация</h2>
-            <button class="link-btn" id="switchToLogin">У меня уже есть аккаунт</button>
-          </div>
-
-          <div id="registerBlock">
-            <div class="field">
-              <label>Ник (отображаемое имя)</label>
-              <div class="input-shell">
-                <input id="regNickname" maxlength="50" placeholder="Например: Ameba">
-              </div>
-            </div>
-
-            <div class="field">
-              <label>Username (2–50, A‑Z, 0‑9, _)</label>
-              <div class="input-shell" id="regUsernameShell">
-                <input id="regUsername" placeholder="ameba, bro или свой">
-              </div>
-              <div class="hint" id="regUsernameHint"></div>
-            </div>
-
-            <div class="field">
-              <label>Пароль</label>
-              <div class="input-shell">
-                <input id="regPassword" type="password" placeholder="Минимум 4 символа">
-              </div>
-            </div>
-
-            <button class="btn" id="registerBtn">Зарегистрироваться</button>
-          </div>
-
-          <div id="loginBlock" class="hidden">
-            <div class="top-row" style="margin-top:10px;">
-              <h2>Вход</h2>
-              <button class="link-btn" id="switchToRegister">Создать новый аккаунт</button>
-            </div>
-
-            <div class="field">
-              <label>Username</label>
-              <div class="input-shell">
-                <input id="loginUsername" placeholder="Твой username">
-              </div>
-            </div>
-
-            <div class="field">
-              <label>Пароль</label>
-              <div class="input-shell">
-                <input id="loginPassword" type="password" placeholder="Пароль">
-              </div>
-            </div>
-
-            <button class="btn" id="loginBtn">Войти</button>
-          </div>
-
-          <div class="hint" style="margin-top:10px;">
-            После входа ты останешься в системе, пока сам не выйдешь.
-          </div>
-        </div>
-      </div>
-
-      <!-- ЭКРАН ПРОФИЛЯ -->
-      <div id="profileScreen" class="screen">
-        <div class="card">
-          <div class="top-row">
-            <div class="logo">
-              <div class="logo-orb"></div>
-              <div>
-                <div class="logo-text-main">соцсеть суффикс</div>
-                <div class="logo-text-sub">профиль и посты</div>
-              </div>
-            </div>
-            <button class="link-btn" id="logoutBtn">Выйти</button>
-          </div>
-
-          <div class="row">
-            <div style="max-width:120px;">
-              <div class="avatar" id="avatarBox">NS</div>
-              <input type="file" id="avatarInput" accept="image/*">
-            </div>
-            <div>
-              <div style="font-size:18px; font-weight:600;" id="nicknameDisplay"></div>
-              <div style="font-size:13px; color:var(--muted);">
-                <span id="usernameDisplay"></span>
-                <span id="adminBadge" class="badge-admin hidden">Админ</span>
-              </div>
-              <div id="hashtagDisplay" style="font-size:12px; color:#ffcf5b; margin-top:4px;"></div>
-            </div>
-          </div>
-
-          <div style="margin-top:14px;">
-            <div class="section-title">О себе</div>
-            <textarea id="aboutInput" placeholder="Напиши о себе..."></textarea>
-            <div class="char-counter" id="aboutCounter">0 / 100</div>
-          </div>
-
-          <div id="adminPanel" class="hidden" style="margin-top:10px;">
-            <div class="section-title">Админ‑настройки</div>
-            <div class="field">
-              <label>Хэштег над профилем</label>
-              <div class="input-shell">
-                <input id="adminHashtag" maxlength="40" placeholder="#creator, #dev и т.п.">
-              </div>
-            </div>
-            <div class="small">
-              Лимит символов «О себе» для тебя: <span id="aboutLimitLabel">500</span>
-            </div>
-          </div>
-
-          <div class="row" style="margin-top:12px;">
-            <button class="btn secondary" id="saveProfileBtn">Сохранить профиль</button>
-            <button class="btn secondary" id="changeUsernameBtn">Изменить username</button>
-          </div>
-
-          <button class="btn danger" id="deleteAccountBtn" style="margin-top:10px;">
-            Удалить аккаунт
-          </button>
+    <!-- Экран авторизации -->
+    <div id="auth-page" class="page active">
+        <div id="register-screen">
+            <h1>Регистрация</h1>
+            <input type="text" id="reg-nick" placeholder="Ник">
+            <input type="text" id="reg-username" placeholder="@username">
+            <input type="password" id="reg-password" placeholder="Пароль">
+            <button onclick="register()">Создать аккаунт</button>
+            <p>Уже есть аккаунт? <span class="link" onclick="showLoginScreen()">Войти</span></p>
         </div>
 
-        <div class="card">
-          <div class="section-title">Новый пост</div>
-          <div class="field">
-            <textarea id="postText" placeholder="Что у тебя нового?" maxlength="1000"></textarea>
-          </div>
-          <div class="field">
-            <label>Фото (необязательно)</label>
-            <input type="file" id="postImageInput" accept="image/*">
-          </div>
-          <button class="btn secondary" id="createPostBtn">Опубликовать</button>
+        <div id="login-screen" style="display:none;">
+            <h1>Вход</h1>
+            <input type="text" id="login-username" placeholder="@username">
+            <input type="password" id="login-password" placeholder="Пароль">
+            <button onclick="login()">Войти</button>
+            <p>Нет аккаунта? <span class="link" onclick="showRegisterScreen()">Зарегистрироваться</span></p>
         </div>
-
-        <div class="card">
-          <div class="section-title">Твои посты</div>
-          <div id="noPostsHint" class="small">Пока нет постов.</div>
-          <div class="posts" id="postsList"></div>
-        </div>
-      </div>
     </div>
-  </div>
 
-  <script>
-    const USERS_KEY = "suffix_users";
-    const CURRENT_KEY = "suffix_current";
+    <!-- Главная лента -->
+    <div id="feed-page" class="page">
+        <h1>Лента</h1>
 
-    function loadUsers() {
-      try {
-        return JSON.parse(localStorage.getItem(USERS_KEY) || "{}");
-      } catch {
-        return {};
-      }
-    }
+        <div class="search-container">
+            <input type="text" id="user-search" placeholder="Поиск пользователей..." oninput="searchUsers()">
+            <div id="search-results" class="search-results" style="display:none;"></div>
+        </div>
 
-    function saveUsers(users) {
-      localStorage.setItem(USERS_KEY, JSON.stringify(users));
-    }
+        <h2>Создать пост</h2>
+        <textarea id="post-text" rows="3" placeholder="Что нового?..."></textarea>
+        <input type="file" id="post-image" accept="image/*">
+        <button onclick="createPost()">Опубликовать</button>
 
-    function setCurrent(username) {
-      if (username) localStorage.setItem(CURRENT_KEY, username);
-      else localStorage.removeItem(CURRENT_KEY);
-    }
+        <h2>Публикации</h2>
+        <div id="feed-posts"></div>
 
-    function getCurrent() {
-      return localStorage.getItem(CURRENT_KEY);
-    }
+        <button class="back-btn" onclick="goToProfile()">Мой профиль</button>
+    </div>
 
-    function switchScreen(toAuth) {
-      document.getElementById("authScreen").classList.toggle("active", toAuth);
-      document.getElementById("profileScreen").classList.toggle("active", !toAuth);
-    }
+    <!-- Свой профиль -->
+    <div id="my-profile-page" class="page">
+        <button class="back-btn" onclick="goToFeed()">← Лента</button>
+        <div id="my-profile-info"></div>
+        <h2>Мои посты</h2>
+        <div id="my-profile-posts"></div>
+    </div>
 
-    function validateUsername(u) {
-      return /^[A-Za-z0-9_]{2,50}$/.test(u);
-    }
+    <!-- Чужой профиль -->
+    <div id="user-profile-page" class="page">
+        <button class="back-btn" onclick="goBackFromUserProfile()">← Назад</button>
+        <div id="user-profile-info"></div>
+        <h2>Публикации</h2>
+        <div id="user-profile-posts"></div>
+    </div>
 
-    const regNickname = document.getElementById("regNickname");
-    const regUsername = document.getElementById("regUsername");
-    const regPassword = document.getElementById("regPassword");
-    const regUsernameShell = document.getElementById("regUsernameShell");
-    const regUsernameHint = document.getElementById("regUsernameHint");
+    <script>
+        let users = JSON.parse(localStorage.getItem('users')) || {};
+        let currentUsername = localStorage.getItem('currentUsername');
+        let currentViewedUser = null;
 
-    const loginUsername = document.getElementById("loginUsername");
-    const loginPassword = document.getElementById("loginPassword");
+        const adminUsers = ['@ameba', '@bro'];
+        const isAdmin = u => adminUsers.includes(u);
 
-    const switchToLogin = document.getElementById("switchToLogin");
-    const switchToRegister = document.getElementById("switchToRegister");
-    const registerBlock = document.getElementById("registerBlock");
-    const loginBlock = document.getElementById("loginBlock");
+        function showPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
 
-    switchToLogin.addEventListener("click", () => {
-      registerBlock.classList.add("hidden");
-      loginBlock.classList.remove("hidden");
-    });
+        function showLoginScreen() {
+            document.getElementById('register-screen').style.display = 'none';
+            document.getElementById('login-screen').style.display = 'block';
+        }
 
-    switchToRegister.addEventListener("click", () => {
-      loginBlock.classList.add("hidden");
-      registerBlock.classList.remove("hidden");
-    });
+        function showRegisterScreen() {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('register-screen').style.display = 'block';
+        }
 
-    regUsername.addEventListener("input", () => {
-      const u = regUsername.value.trim();
-      const users = loadUsers();
-      regUsernameShell.classList.remove("error");
-      regUsernameHint.textContent = "";
-      if (!u) return;
-      if (!validateUsername(u)) {
-        regUsernameShell.classList.add("error");
-        regUsernameHint.textContent = "Разрешены только A‑Z, 0‑9 и _. Длина 2–50.";
-        return;
-      }
-      if (users[u]) {
-        regUsernameShell.classList.add("error");
-        regUsernameHint.textContent = "Этот username уже занят.";
-        return;
-      }
-      regUsernameHint.textContent = "Username свободен.";
-    });
+        function register() {
+            const nick = document.getElementById('reg-nick').value.trim();
+            const username = document.getElementById('reg-username').value.trim();
+            const password = document.getElementById('reg-password').value;
 
-    document.getElementById("registerBtn").addEventListener("click", () => {
-      const nickname = regNickname.value.trim();
-      const username = regUsername.value.trim();
-      const password = regPassword.value.trim();
+            if (!nick) return alert('Укажите ник');
+            if (!username.startsWith('@') || username.length < 3) return alert('Имя пользователя должно начинаться с @ и содержать минимум 2 символа');
+            if (users[username]) return alert('Это имя пользователя уже занято');
 
-      if (!nickname || !username || !password) {
-        alert("Заполни все поля.");
-        return;
-      }
-      if (!validateUsername(username)) {
-        alert("username должен быть 2–50 символов, только A‑Z, 0‑9, _");
-        return;
-      }
-      if (password.length < 4) {
-        alert("Пароль минимум 4 символа.");
-        return;
-      }
+            users[username] = {
+                nick, username, password,
+                bio: '', avatar: '', hashtag: '',
+                posts: [], followers: [], following: []
+            };
 
-      const users = loadUsers();
-      if (users[username]) {
-        alert("Такой username уже существует.");
-        return;
-      }
+            currentUsername = username;
+            localStorage.setItem('currentUsername', currentUsername);
+            saveUsers();
+            goToFeed();
+        }
 
-      users[username] = {
-        username,
-        nickname,
-        password,
-        about: "",
-        avatar: null,
-        hashtag: "",
-        posts: []
-      };
+        function login() {
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value;
 
-      saveUsers(users);
-      setCurrent(username);
-      loadProfile();
-    });
+            if (users[username] && users[username].password === password) {
+                currentUsername = username;
+                localStorage.setItem('currentUsername', currentUsername);
+                goToFeed();
+            } else {
+                alert('Неверные данные');
+            }
+        }
 
-    document.getElementById("loginBtn").addEventListener("click", () => {
-      const username = loginUsername.value.trim();
-      const password = loginPassword.value.trim();
-      const users = loadUsers();
-      const user = users[username];
-      if (!user || user.password !== password) {
-        alert("Неверный логин или пароль.");
-        return;
-      }
-      setCurrent(username);
-      loadProfile();
-    });
+        function goToFeed() {
+            showPage('feed-page');
+            renderFeed();
+        }
 
-    const avatarBox = document.getElementById("avatarBox");
-    const avatarInput = document.getElementById("avatarInput");
-    const nicknameDisplay = document.getElementById("nicknameDisplay");
-    const usernameDisplay = document.getElementById("usernameDisplay");
-    const adminBadge = document.getElementById("adminBadge");
-    const hashtagDisplay = document.getElementById("hashtagDisplay");
-    const aboutInput = document.getElementById("aboutInput");
-    const aboutCounter = document.getElementById("aboutCounter");
-    const adminPanel = document.getElementById("adminPanel");
-    const adminHashtag = document.getElementById("adminHashtag");
-    const aboutLimitLabel = document.getElementById("aboutLimitLabel");
-    const logoutBtn = document.getElementById("logoutBtn");
-    const saveProfileBtn = document.getElementById("saveProfileBtn");
-    const changeUsernameBtn = document.getElementById("changeUsernameBtn");
-    const deleteAccountBtn = document.getElementById("deleteAccountBtn");
+        function goToProfile() {
+            currentViewedUser = currentUsername;
+            showPage('my-profile-page');
+            renderMyProfile();
+        }
 
-    const postText = document.getElementById("postText");
-    const postImageInput = document.getElementById("postImageInput");
-    const createPostBtn = document.getElementById("createPostBtn");
-    const postsList = document.getElementById("postsList");
-    const noPostsHint = document.getElementById("noPostsHint");
+        function goToUserProfile(username) {
+            currentViewedUser = username;
+            showPage('user-profile-page');
+            renderUserProfile();
+        }
 
-    function isAdminUser(username) {
-      return username === "ameba" || username === "bro";
-    }
+        function goBackFromUserProfile() {
+            if (currentViewedUser === currentUsername) {
+                goToProfile();
+            } else {
+                goToFeed();
+            }
+        }
 
-    function updateAboutCounter() {
-      const current = getCurrent();
-      if (!current) {
-        aboutCounter.textContent = "0 / 100";
-        aboutCounter.classList.remove("over");
-        return;
-      }
-      const users = loadUsers();
-      const user = users[current];
-      const limit = isAdminUser(user.username) ? 500 : 100;
-      const len = aboutInput.value.length;
-      aboutCounter.textContent = len + " / " + limit;
-      aboutCounter.classList.toggle("over", len > limit);
-    }
+        function renderFeed() {
+            const container = document.getElementById('feed-posts');
+            container.innerHTML = '';
+            getAllPosts().forEach(post => renderPost(post, container, true));
+        }
 
-    aboutInput.addEventListener("input", updateAboutCounter);
+        function getAllPosts() {
+            let posts = [];
+            Object.values(users).forEach(user => {
+                user.posts.forEach(p => posts.push({...p, author: user.username}));
+            });
+            return posts.sort((a,b) => b.createdAt - a.createdAt);
+        }
 
-    function renderPosts(posts) {
-      postsList.innerHTML = "";
-      if (!posts || posts.length === 0) {
-        noPostsHint.classList.remove("hidden");
-        return;
-      }
-      noPostsHint.classList.add("hidden");
-      posts.slice().reverse().forEach(p => {
-        const div = document.createElement("div");
-        div.className = "post";
-        const date = new Date(p.created);
-        div.innerHTML = `
-          <div class="post-meta">
-            <span>${date.toLocaleString()}</span>
-          </div>
-          <div>${p.text || ""}</div>
-          ${p.image ? `<img src="${p.image}" alt="post image">` : ""}
-        `;
-        postsList.appendChild(div);
-      });
-    }
+        function renderMyProfile() {
+            const user = users[currentUsername];
+            if (!user) return;
 
-    function loadProfile() {
-      const current = getCurrent();
-      if (!current) {
-        switchScreen(true);
-        return;
-      }
-      const users = loadUsers();
-      const user = users[current];
-      if (!user) {
-        setCurrent(null);
-        switchScreen(true);
-        return;
-      }
+            let html = `
+                <h1>${user.nick} <small>(${user.username})</small></h1>
+                ${user.avatar ? `<img src="${user.avatar}" class="avatar">` : ''}
+                <p>${user.bio || 'Нет описания'}</p>
+                ${user.hashtag ? `<p class="hashtag">${user.hashtag}</p>` : ''}
 
-      nicknameDisplay.textContent = user.nickname;
-      usernameDisplay.textContent = "@" + user.username;
+                <input id="edit-nick" value="${user.nick}" placeholder="Изменить ник">
+                <input id="edit-username" value="${user.username}" placeholder="@username">
+                <textarea id="edit-bio" placeholder="О себе">${user.bio || ''}</textarea>
+                ${isAdmin(user.username) ? `<input id="edit-hashtag" value="${user.hashtag || ''}" placeholder="Хэштег (админ)">` : ''}
+                <input type="file" id="avatar-upload" accept="image/*">
+                <button onclick="saveProfile()">Сохранить</button>
+                <button onclick="logout()">Выйти</button>
 
-      const admin = isAdminUser(user.username);
-      adminBadge.classList.toggle("hidden", !admin);
-      adminPanel.classList.toggle("hidden", !admin);
-      const limit = admin ? 500 : 100;
-      aboutLimitLabel.textContent = limit;
-      aboutInput.maxLength = limit;
-      aboutInput.value = user.about || "";
-      updateAboutCounter();
+                <h3>Подписчики (${user.followers.length})</h3>
+            `;
 
-      hashtagDisplay.textContent = user.hashtag || "";
-      adminHashtag.value = user.hashtag || "";
+            user.followers.forEach(f => {
+                const fu = users[f];
+                if (fu) html += `<p><span class="link" onclick="goToUserProfile('${f}')">${fu.nick} (${f})</span></p>`;
+            });
 
-      if (user.avatar) {
-        avatarBox.innerHTML = `<img src="${user.avatar}" alt="avatar">`;
-      } else {
-        const initial = (user.nickname || user.username || "NS")
-          .trim()
-          .charAt(0)
-          .toUpperCase();
-        avatarBox.textContent = initial || "NS";
-      }
+            document.getElementById('my-profile-info').innerHTML = html;
 
-      renderPosts(user.posts || []);
-      switchScreen(false);
-    }
+            const postsDiv = document.getElementById('my-profile-posts');
+            postsDiv.innerHTML = '';
+            user.posts.forEach(p => renderPost({...p, author: currentUsername}, postsDiv, false));
+        }
 
-    avatarInput.addEventListener("change", () => {
-      const file = avatarInput.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const current = getCurrent();
-        const users = loadUsers();
-        const user = users[current];
-        user.avatar = reader.result;
-        saveUsers(users);
-        loadProfile();
-      };
-      reader.readAsDataURL(file);
-    });
+        function renderUserProfile() {
+            const user = users[currentViewedUser];
+            if (!user) return;
 
-    saveProfileBtn.addEventListener("click", () => {
-      const current = getCurrent();
-      if (!current) return;
-      const users = loadUsers();
-      const user = users[current];
-      const admin = isAdminUser(user.username);
-      const limit = admin ? 500 : 100;
-      user.about = (aboutInput.value || "").slice(0, limit);
-      if (admin) {
-        user.hashtag = adminHashtag.value.trim();
-      } else {
-        user.hashtag = "";
-      }
-      saveUsers(users);
-      loadProfile();
-      alert("Профиль сохранён.");
-    });
+            const isMe = currentViewedUser === currentUsername;
+            const isFollowing = users[currentUsername]?.following?.includes(currentViewedUser);
 
-    changeUsernameBtn.addEventListener("click", () => {
-      const current = getCurrent();
-      if (!current) return;
-      const users = loadUsers();
-      const user = users[current];
-      const newU = prompt("Новый username (2–50, A‑Z, 0‑9, _):", user.username);
-      if (!newU) return;
-      if (!validateUsername(newU)) {
-        alert("Некорректный username.");
-        return;
-      }
-      if (users[newU] && newU !== current) {
-        alert("Этот username уже занят.");
-        return;
-      }
-      delete users[current];
-      user.username = newU;
-      users[newU] = user;
-      saveUsers(users);
-      setCurrent(newU);
-      loadProfile();
-    });
+            let html = `
+                <h1>${user.nick} <small>(${user.username})</small></h1>
+                ${user.avatar ? `<img src="${user.avatar}" class="avatar">` : ''}
+                <p>${user.bio || 'Нет описания'}</p>
+                ${user.hashtag ? `<p class="hashtag">${user.hashtag}</p>` : ''}
+            `;
 
-    deleteAccountBtn.addEventListener("click", () => {
-      const current = getCurrent();
-      if (!current) return;
-      if (!confirm("Точно удалить аккаунт? Это действие необратимо.")) return;
-      const users = loadUsers();
-      delete users[current];
-      saveUsers(users);
-      setCurrent(null);
-      switchScreen(true);
-    });
+            if (!isMe) {
+                html += `<button onclick="toggleFollow('${currentViewedUser}')">${isFollowing ? 'Отписаться' : 'Подписаться'}</button>`;
+            }
 
-    logoutBtn.addEventListener("click", () => {
-      setCurrent(null);
-      switchScreen(true);
-    });
+            document.getElementById('user-profile-info').innerHTML = html;
 
-    createPostBtn.addEventListener("click", () => {
-      const current = getCurrent();
-      if (!current) return;
-      const users = loadUsers();
-      const user = users[current];
-      const text = postText.value.trim();
-      const file = postImageInput.files[0];
+            const postsDiv = document.getElementById('user-profile-posts');
+            postsDiv.innerHTML = '';
+            user.posts.forEach(p => renderPost({...p, author: currentViewedUser}, postsDiv, false));
+        }
 
-      if (!text && !file) {
-        alert("Пост пустой.");
-        return;
-      }
+        function renderPost(post, container, showFollow) {
+            const user = users[post.author];
+            if (!user) return;
 
-      const post = {
-        text,
-        image: null,
-        created: Date.now()
-      };
+            const postEl = document.createElement('div');
+            postEl.className = 'post';
 
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = () => {
-          post.image = reader.result;
-          user.posts = user.posts || [];
-          user.posts.push(post);
-          saveUsers(users);
-          renderPosts(user.posts);
-          postText.value = "";
-          postImageInput.value = "";
-        };
-        reader.readAsDataURL(file);
-      } else {
-        user.posts = user.posts || [];
-        user.posts.push(post);
-        saveUsers(users);
-        renderPosts(user.posts);
-        postText.value = "";
-      }
-    });
+            let html = `
+                <strong><span class="link" onclick="goToUserProfile('${post.author}')">${user.nick} (${post.author})</span></strong>
+            `;
 
-    (function autoLogin() {
-      const current = getCurrent();
-      if (!current) {
-        switchScreen(true);
-        return;
-      }
-      const users = loadUsers();
-      if (!users[current]) {
-        setCurrent(null);
-        switchScreen(true);
-        return;
-      }
-      loadProfile();
-    })();
-  </script>
+            if (showFollow && post.author !== currentUsername) {
+                const following = users[currentUsername]?.following?.includes(post.author);
+                html += ` <button onclick="toggleFollow('${post.author}', true)">${following ? 'Отписаться' : 'Подписаться'}</button>`;
+            }
+
+            html += `
+                <p>${post.text || ''}</p>
+                ${post.image ? `<img src="${post.image}" style="max-width:100%; border-radius:8px; margin-top:8px;">` : ''}
+                <div>Лайки: ${post.likes?.length || 0} • Комментарии: ${post.comments?.length || 0}</div>
+            `;
+
+            postEl.innerHTML = html;
+            container.appendChild(postEl);
+        }
+
+        function createPost() {
+            const text = document.getElementById('post-text').value.trim();
+            const fileInput = document.getElementById('post-image');
+
+            if (!text && !fileInput.files[0]) return alert('Напишите текст или добавьте фото');
+
+            const post = {
+                id: Date.now(),
+                text,
+                image: '',
+                likes: [],
+                comments: [],
+                createdAt: Date.now()
+            };
+
+            if (fileInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    post.image = e.target.result;
+                    addPost(post);
+                };
+                reader.readAsDataURL(fileInput.files[0]);
+            } else {
+                addPost(post);
+            }
+        }
+
+        function addPost(post) {
+            users[currentUsername].posts.push(post);
+            saveUsers();
+            document.getElementById('post-text').value = '';
+            document.getElementById('post-image').value = '';
+            renderFeed();
+        }
+
+        function searchUsers() {
+            const q = document.getElementById('user-search').value.toLowerCase().trim();
+            const results = document.getElementById('search-results');
+
+            if (q.length < 1) {
+                results.style.display = 'none';
+                return;
+            }
+
+            const matches = Object.values(users).filter(u =>
+                u.nick.toLowerCase().includes(q) || u.username.toLowerCase().includes(q)
+            ).slice(0, 10);
+
+            let html = '';
+            matches.forEach(u => {
+                html += `<div class="search-item" onclick="goToUserProfile('${u.username}')">
+                    ${u.nick} <small>(${u.username})</small>
+                </div>`;
+            });
+
+            results.innerHTML = html || '<div class="search-item">Ничего не найдено</div>';
+            results.style.display = 'block';
+        }
+
+        function toggleFollow(target) {
+            const me = users[currentUsername];
+            const user = users[target];
+
+            if (!me || !user) return;
+
+            const idx = me.following.indexOf(target);
+            if (idx === -1) {
+                me.following.push(target);
+                user.followers.push(currentUsername);
+            } else {
+                me.following.splice(idx, 1);
+                user.followers.splice(user.followers.indexOf(currentUsername), 1);
+            }
+
+            saveUsers();
+            if (currentViewedUser === target) renderUserProfile();
+        }
+
+        function saveProfile() {
+            const user = users[currentUsername];
+            const newUsername = document.getElementById('edit-username').value.trim();
+
+            user.nick = document.getElementById('edit-nick').value.trim();
+            user.bio = document.getElementById('edit-bio').value.trim();
+
+            if (isAdmin(currentUsername)) {
+                user.hashtag = document.getElementById('edit-hashtag').value.trim();
+            }
+
+            const file = document.getElementById('avatar-upload').files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    user.avatar = e.target.result;
+                    saveUsers();
+                    renderMyProfile();
+                };
+                reader.readAsDataURL(file);
+            } else {
+                saveUsers();
+                renderMyProfile();
+            }
+
+            alert('Профиль сохранён');
+        }
+
+        function logout() {
+            localStorage.removeItem('currentUsername');
+            currentUsername = null;
+            showPage('auth-page');
+        }
+
+        function saveUsers() {
+            localStorage.setItem('users', JSON.stringify(users));
+        }
+
+        // Автозагрузка
+        if (currentUsername && users[currentUsername]) {
+            goToFeed();
+        } else {
+            showPage('auth-page');
+        }
+    </script>
 </body>
 </html>
